@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Sistema Aviso Recepción</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background-color: white;
+      transition: background-color 0.3s;
+    }
+    button {
+      font-size: 40px;
+      padding: 40px 80px;
+      background-color: red;
+      color: white;
+      border: none;
+      border-radius: 20px;
+      cursor: pointer;
+      margin-top: 150px;
+    }
+    #mensaje {
+      font-size: 60px;
+      margin-top: 50px;
+    }
+  </style>
+</head>
+<body>
+
+  <button onclick="avisar()">🔔 AVISAR A EXPEDICIÓN</button>
+  <div id="mensaje"></div>
+
+  <audio id="alarma">
+    <source src="https://actions.google.com/sounds/v1/alarms/alarm_clock.ogg">
+  </audio>
+
+  <script>
+    const canal = new BroadcastChannel("aviso_canal");
+
+    function avisar() {
+      canal.postMessage("ALERTA");
+    }
+
+    canal.onmessage = function(event) {
+      if (event.data === "ALERTA") {
+        document.body.style.backgroundColor = "red";
+        document.getElementById("mensaje").innerHTML = "🔴 PERSONA EN MOSTRADOR";
+        document.getElementById("alarma").play();
+      }
+    };
+  </script>
+
+</body>
+</html>
