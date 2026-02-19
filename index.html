@@ -1,54 +1,44 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>Sistema Aviso Recepción</title>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      text-align: center;
-      background-color: white;
-      transition: background-color 0.3s;
-    }
-    button {
-      font-size: 40px;
-      padding: 40px 80px;
-      background-color: red;
-      color: white;
-      border: none;
-      border-radius: 20px;
-      cursor: pointer;
-      margin-top: 150px;
-    }
-    #mensaje {
-      font-size: 60px;
-      margin-top: 50px;
-    }
-  </style>
+  <title>Aviso Recepción</title>
 </head>
 <body>
 
-  <button onclick="avisar()">🔔 AVISAR A EXPEDICIÓN</button>
-  <div id="mensaje"></div>
+<h1>Sistema de Aviso</h1>
+<button onclick="enviarAviso()">ENVIAR AVISO</button>
 
-  <audio id="alarma">
-    <source src="https://actions.google.com/sounds/v1/alarms/alarm_clock.ogg">
-  </audio>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
-  <script>
-    const canal = new BroadcastChannel("aviso_canal");
+<script>
+  const firebaseConfig = {
+    apiKey: "TU_API_KEY",
+    authDomain: "aviso-recepcion.firebaseapp.com",
+    databaseURL: "https://aviso-recepcion-default-rtdb.firebaseio.com",
+    projectId: "aviso-recepcion",
+    storageBucket: "aviso-recepcion.appspot.com",
+    messagingSenderId: "931363947900",
+    appId: "1:931363947900:web:5252dc2821c6561ef1d0f9"
+  };
 
-    function avisar() {
-      canal.postMessage("ALERTA");
+  firebase.initializeApp(firebaseConfig);
+  const database = firebase.database();
+
+  function enviarAviso() {
+    database.ref("aviso").set({
+      activo: true,
+      timestamp: Date.now()
+    });
+  }
+
+  database.ref("aviso").on("value", (snapshot) => {
+    const data = snapshot.val();
+    if (data && data.activo) {
+      alert("🔔 NUEVO AVISO EN RECEPCIÓN");
     }
-
-    canal.onmessage = function(event) {
-      if (event.data === "ALERTA") {
-        document.body.style.backgroundColor = "red";
-        document.getElementById("mensaje").innerHTML = "🔴 PERSONA EN MOSTRADOR";
-        document.getElementById("alarma").play();
-      }
-    };
-  </script>
+  });
+</script>
 
 </body>
 </html>
